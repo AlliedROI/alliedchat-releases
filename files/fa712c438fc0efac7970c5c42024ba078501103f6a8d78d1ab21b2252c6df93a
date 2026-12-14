@@ -1,0 +1,1 @@
+const t="referral",r=/^[A-Za-z0-9_-]{22}$/;function n(e){if(r.test(e))try{sessionStorage.setItem(t,e)}catch{}}function o(){try{const e=sessionStorage.getItem(t);return e&&r.test(e)?e:void 0}catch{return}}function s(){try{sessionStorage.removeItem(t)}catch{}}export{s as forgetReferral,n as keepReferral,o as pendingReferral};

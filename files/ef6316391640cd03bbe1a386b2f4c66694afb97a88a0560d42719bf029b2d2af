@@ -1,0 +1,1 @@
+function t(r,e){return e.replace("{error}",r instanceof Error&&r.message?r.message:String(r))}export{t as startError};

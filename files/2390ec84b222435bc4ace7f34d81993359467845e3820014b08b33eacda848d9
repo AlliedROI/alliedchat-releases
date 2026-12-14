@@ -1,0 +1,1 @@
+const o="iris-welcome";function n(i){const t=i?.at;if(typeof t!="string")return;const e=new Date(t);return Number.isNaN(e.getTime())?void 0:e}export{o as I,n as i};

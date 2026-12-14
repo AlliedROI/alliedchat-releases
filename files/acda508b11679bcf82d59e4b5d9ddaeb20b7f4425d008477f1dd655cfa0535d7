@@ -1,0 +1,1 @@
+const e={"away.night":"It's {time} for {name}. They may be asleep.","away.offHours":"It's {time} for {name}, outside their working hours."};export{e};

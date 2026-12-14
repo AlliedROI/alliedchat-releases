@@ -1,0 +1,1 @@
+.guest-link-page{overflow-y:auto}.guest-link-card{width:100%;max-width:440px;display:grid;gap:12px;text-align:start;padding:24px;border:1px solid var(--ac-border);border-radius:var(--ac-radius-card);background:var(--ac-surface)}.guest-link-card h1{margin:0;font-size:1.25rem}.guest-link-card p{margin:0}.guest-link-form{display:grid;gap:12px}

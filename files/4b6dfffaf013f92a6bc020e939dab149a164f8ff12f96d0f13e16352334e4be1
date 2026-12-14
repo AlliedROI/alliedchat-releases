@@ -1,0 +1,1 @@
+const n={"signIn.appReturn":"Go back to the Allied Chat app to finish. You can close this page.","signIn.appReturnOpen":"Open Allied Chat"};export{n as e};

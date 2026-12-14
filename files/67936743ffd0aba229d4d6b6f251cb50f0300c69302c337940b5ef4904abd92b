@@ -1,0 +1,61 @@
+/*
+  Allied Chat service worker: content-free push only.
+
+  The server sends Web Push with no payload at all, so there is nothing here
+  to read: no message, no sender, no chat. A push means "something arrived
+  while you were away". The notification says only that; opening Allied Chat
+  fetches and decrypts on the device.
+
+  Several accounts in one browser (RFC 0020, section 6): each account has a
+  worker of its own, so the browser gives it its own push subscription. The
+  first account's is /sw.js at "/"; another's is /sw.js?slot=<slot> at
+  "/a/<slot>/", a scope that only names the registration (no page is served
+  there). This worker reads its slot from its own URL, so a push it gets is
+  that account's. It holds no keys and reads no store: an open Allied Chat tab
+  is asked to wake that account, which it does on the device, and a tap opens
+  the app in that account.
+*/
+const SLOT = /^[0-9a-f]{32}$/.test(new URL(self.location.href).searchParams.get("slot") ?? "") ? new URL(self.location.href).searchParams.get("slot") : "first";
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+/** Open Allied Chat windows, not embeds in other sites' pages. */
+async function appWindows() {
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  return windows.filter((w) => !new URL(w.url).pathname.startsWith("/embed"));
+}
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      // An open tab wakes this account on the device, and says whose message it is when it can read it.
+      for (const w of await appWindows()) w.postMessage({ type: "alliedchat:wake", slot: SLOT });
+      await self.registration.showNotification("Allied Chat", {
+        body: "New message",
+        // One per account: a newer push for the same account replaces it, and the tab's own notification can too.
+        tag: SLOT === "first" ? "alliedchat-new-message" : `alliedchat-new-message:${SLOT}`,
+        data: { slot: SLOT },
+        // The mark, and its one-colour shape for Android's status bar. Written by packages/brand.
+        icon: "/notification-icon.png",
+        badge: "/notification-badge.png",
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const slot = event.notification.data?.slot ?? SLOT;
+  event.waitUntil(
+    (async () => {
+      const open = (await appWindows())[0];
+      if (open) {
+        // The tab shows this account, or starts again in it.
+        open.postMessage({ type: "alliedchat:open-account", slot });
+        return open.focus();
+      }
+      return self.clients.openWindow(slot === "first" ? "/" : `/?account=${slot}`);
+    })(),
+  );
+});
